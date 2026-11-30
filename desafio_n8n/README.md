@@ -1,34 +1,33 @@
 # Resumo diário de tarefas com n8n
 
-Atividade de automação do curso de IA e Dados do Geração Caldeira.
+Atividade do curso de IA e Dados do Geração Caldeira.
 
-## O problema
+## Por que fiz
 
-Todos os dias eu conferia o que precisava fazer para o IFsul, o Geração Caldeira, a Residência Fullstack, o Grupo +Unidos e meus compromissos pessoais. As demandas chegavam por fontes diferentes, como o Moodle e a plataforma do curso, ou eram organizadas por mim. Eu usava checkboxes no planejamento semanal do Notion, mas tinha dificuldade para manter a lista atualizada e lembrar de conferi-la.
-
-Agora posso registrar uma tarefa com título, data e categoria num formulário curto ou diretamente na base **Tarefas** do Notion. O resumo chega ao Gmail, que já faz parte da minha rotina. A inclusão de tarefas vindas das plataformas continua manual.
+Eu conferia tarefas no Moodle, na plataforma do curso e nas minhas listas. Usava o planejamento semanal do Notion, mas era difícil manter os checkboxes em dia e lembrar de olhar a lista.
 
 ## Como funciona
 
-- **Cadastro.** O envio do formulário aciona o nó Notion, que cria uma linha na base. A tarefa nasce com **Concluída** desmarcado.
-- **Resumo.** Às **7h de cada dia**, no fuso `America/Sao_Paulo`, o agendamento consulta a mesma base. O nó JavaScript mantém as tarefas pendentes com data igual ou anterior ao dia do disparo e monta um único e-mail. Tarefas concluídas, futuras ou sem data ficam fora. Se não houver pendências para o resumo, o Gmail não executa.
+Cadastro título, data e categoria pelo formulário ou direto na base Tarefas do Notion. O formulário salva a tarefa como pendente. Ainda registro à mão as tarefas que chegam pelas plataformas.
+
+Todo dia às 7h (`America/Sao_Paulo`), o n8n lê a base. O JavaScript junta as pendências de hoje e as atrasadas em um e-mail para o meu Gmail. Tarefas concluídas, futuras ou sem data ficam de fora. Se a lista estiver vazia, o fluxo encerra sem enviar.
 
 ## Como configurar
 
-1. Importe [workflow.json](workflow.json) no n8n. A cópia está inativa e precisa das credenciais e dos destinos da sua conta.
-2. Crie no Notion uma base **Tarefas** com as propriedades **Tarefa** (título), **Data** (data sem horário), **Categoria** (seleção) e **Concluída** (checkbox). Use as opções **IFSul**, **Geração Caldeira**, **Residência Fullstack**, **Grupo +Unidos** e **Pessoal** em Categoria.
-3. Crie uma integração interna do Notion com permissão de leitura e inserção e conceda acesso à base. No n8n, configure a credencial da integração e selecione a mesma base nos dois nós do Notion.
-4. Configure uma credencial **Basic Auth** no gatilho do formulário. No nó Gmail, configure a credencial **Gmail OAuth2 API** e preencha **To** com seu endereço. Se o app OAuth estiver em modo externo de teste, pode ser necessário reconectar o Gmail após sete dias. Salve as credenciais no n8n.
-5. Confira o fuso do workflow e a regra diária das 7h. Teste com registros seus e envie o e-mail de teste somente para sua própria conta. Depois de publicar, use a **Production URL** do formulário e confira o histórico em **Executions**.
+1. Importe [workflow.json](workflow.json) no n8n. A cópia vem inativa.
+2. No Notion, crie a base Tarefas com Tarefa (título), Data (sem horário), Categoria (seleção) e Concluída (checkbox). Use as categorias IFsul, Geração Caldeira, Residência Fullstack, Grupo +Unidos e Pessoal.
+3. Dê à integração interna do Notion acesso de leitura e inserção à base. Configure a credencial no n8n e selecione Tarefas nos dois nós do Notion.
+4. Configure Basic Auth no formulário e Gmail OAuth2 API no nó de envio. Preencha To com seu e-mail e salve as credenciais. Em modo externo de teste, o Gmail pode precisar ser reconectado após sete dias.
+5. Confira o fuso e o horário. Teste com seus registros e seu próprio e-mail. Após publicar, abra a Production URL e confira o histórico em Executions.
 
-## Testes e evidências
+## Testes
 
-| Entrada | Resultado esperado | Resultado observado | Status |
+| Entrada | Esperado | Observado | Status |
 |---|---|---|---|
-| Formulário de teste com tarefa, data e categoria | Criar uma linha pendente no Notion | Linha **Jogar valorant**, de 29/11/2026, categoria **Pessoal**, conferida no Notion | Passou |
-| Execução manual com uma tarefa pendente elegível | Gerar um resumo e enviá-lo ao meu Gmail | O nó Code gerou um item e o e-mail foi recebido | Passou |
-| Execução manual com a tarefa marcada como concluída e dois registros sem data | Encerrar sem chamar o Gmail | O Notion retornou três registros, o Code executou e o Gmail ficou sem executar | Passou |
-| Envio pela **Production URL** após publicação | Disparar o fluxo de cadastro real | Funcionamento confirmado pelo autor. Título e dados da execução não foram registrados aqui | Confirmado pelo autor |
-| Disparo automático às 7h com pelo menos uma tarefa pendente elegível | Registrar a execução automática e entregar o resumo no Gmail | Aguardando confirmação no histórico do n8n e na caixa de entrada | Pendente |
+| Formulário de teste | Criar tarefa pendente | Conferi no Notion a tarefa Jogar valorant, de 29/11/2026, na categoria Pessoal | Passou |
+| Uma pendência, execução manual | Enviar um resumo | O Code gerou um item e recebi o e-mail | Passou |
+| Uma tarefa concluída e duas sem data, execução manual | Encerrar sem enviar | O Notion retornou três itens, o Code rodou e o Gmail não executou | Passou |
+| Formulário pela Production URL | Cadastrar em produção | Confirmei o funcionamento | Passou |
+| Disparo automático às 7h com pendência | Registrar a execução e enviar o resumo | Falta conferir o histórico e o Gmail | Pendente |
 
-A captura do canvas completo será entregue separadamente.
+A captura do fluxo será entregue à parte.
